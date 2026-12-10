@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "seed": "node database/seed.js"
+    "seed": "node database/seed.js",
+    "test": "node --test tests/member3.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

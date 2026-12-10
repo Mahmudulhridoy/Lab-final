@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Member 3 Presentation Guide — Team 7: Lost &amp; Found Portal</title>
+  <style>
+    @page { size: A4; margin: 15mm; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1c2620;
+      line-height: 1.48;
+      font-size: 10.2pt;
+      margin: 0;
+    }
+    .header {
+      border-bottom: 3px solid #1b4332;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .header h1 { margin: 0; font-size: 17pt; color: #143326; }
+    .header p { margin: 4px 0 0; color: #556159; font-size: 9.8pt; }
+    h2 {
+      color: #1b4332;
+      font-size: 12.5pt;
+      margin: 14px 0 6px;
+      border-left: 4px solid #2d6a4f;
+      padding-left: 8px;
+    }
+    .box {
+      background: #faf7f0;
+      border: 1px solid #d7ccb8;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0;
+    }
+    .highlight {
+      background: #e3ece6;
+      border: 1px solid #2d6a4f;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 9.3pt;
+    }
+    th, td {
+      border: 1px solid #d7ccb8;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th { background: #eae2d2; color: #143326; }
+    code {
+      background: #eae2d2;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 9.2pt;
+    }
+    ul, ol { margin: 5px 0; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Team 7: Lost &amp; Found Portal — Member 3 Presentation Guide</h1>
+    <p>DIU SE331: Software Engineering Design Capstone Project • Fall 2026 • Features: F5 &amp; F6</p>
+  </div>
+
+  <h2>1. Shared Skeleton &amp; How Member 3 Works Independently</h2>
+  <div class="box">
+    Our team uses a shared skeleton (React + Vite in <code>client/</code>, Express + MySQL in <code>server/</code>) so Member 3 never waits for Member 1 or Member 2:
+    <ul>
+      <li><strong>Database &amp; Seed (<code>server/database/schema.sql</code>, <code>seed.js</code>):</strong> Creates <code>users</code>, <code>items</code>, and <code>claims</code> tables with 1 Admin (<code>Campus Admin</code>), 5 normal users (<code>Mahmudul Hridoy</code>, <code>Ayesha Rahman</code>, <code>Tanvir Ahmed</code>, <code>Nusrat Jahan</code>, <code>Rafiqul Islam</code>), 6 sample items, and 4 sample claims.</li>
+      <li><strong>Stub Login (<code>server/middleware/auth.js</code>):</strong> Reads the <code>x-user-id</code> header (defaulting to user #2, Mahmudul Hridoy). The navbar dropdown switches the active user immediately. Member 1 replaces only this middleware file for real JWT/session auth.</li>
+    </ul>
+  </div>
+
+  <h2>2. Feature F5: Claim an Item (<code>POST /api/claims</code> &amp; <code>ItemDetailPage.jsx</code>)</h2>
+  <p>A logged-in user claims a <strong>Found</strong> item by writing proof text. My backend &amp; UI enforce every rule:</p>
+  <table>
+    <tr><th>Rule</th><th>Backend Validation (<code>server/routes/claims.js</code>)</th></tr>
+    <tr><td>Must be logged in &amp; Found item</td><td><code>401</code> if not logged in; <code>400</code> if item <code>type !== 'found'</code> (Lost items cannot be claimed).</td></tr>
+    <tr><td>Proof text &ge; 20 characters</td><td>Trimmed <code>proof_text.length &lt; 20</code> returns <code>400 Bad Request</code>.</td></tr>
+    <tr><td>Cannot claim own post</td><td>If <code>item.posted_by === req.user.id</code>, returns <code>403 Forbidden</code>.</td></tr>
+    <tr><td>Cannot claim closed item</td><td>If <code>item.status !== 'open'</code> (already <code>returned</code>/<code>resolved</code>), returns <code>409 Conflict</code>.</td></tr>
+    <tr><td>One active claim per item</td><td>Checks for existing <code>status = 'pending'</code> claim by same user on same item &rarr; <code>409 Conflict</code>.</td></tr>
+  </table>
+
+  <h2>3. Feature F6: Review Claims (<code>GET /api/claims/item/:itemId</code> &amp; <code>POST /api/claims/:claimId/approve</code>)</h2>
+  <ul>
+    <li><strong>Hidden Detail Privacy:</strong> Public endpoints never select or return <code>hidden_detail</code>. Only the item's poster can view claims + <code>hidden_detail</code> on <code>ReviewClaimsPage.jsx</code> (<code>403 Forbidden</code> for anyone else).</li>
+    <li><strong>Poster-Only Approval:</strong> Only <code>item.posted_by === req.user.id</code> can approve a claim (<code>403 Forbidden</code> otherwise).</li>
+    <li><strong>Atomic MySQL Transaction:</strong> When the poster clicks <em>Approve Claim</em>, a MySQL transaction (<code>beginTransaction</code> / <code>commit</code>) updates all 3 records together:
+      <ol>
+        <li>Chosen claim &rarr; <code>status = 'approved'</code></li>
+        <li>All other <code>pending</code> claims on that item &rarr; <code>status = 'rejected'</code> automatically</li>
+        <li>The item &rarr; <code>status = 'returned'</code></li>
+      </ol>
+    </li>
+  </ul>
+
+  <h2>4. Quick 2-Minute Live Demo Script for Miss</h2>
+  <div class="highlight">
+    <ol>
+      <li>Open <code>http://localhost:5173</code> and click <strong>Claims</strong> in the top navbar.</li>
+      <li><strong>Demo F5 (Tanvir claims Mahmudul's Black Leather Wallet):</strong>
+        <ul>
+          <li>Switch <strong>Active User</strong> in top-right to <strong>Tanvir Ahmed</strong> &rarr; click <strong>Claim Item (F5)</strong> on <em>Black Leather Wallet</em>.</li>
+          <li>Try &lt; 20 characters &rarr; show validation error.</li>
+          <li>Enter &ge; 20 chars (e.g., <em>"My black leather wallet has a student metro pass inside."</em>) &rarr; submits as <code>pending</code>.</li>
+          <li>Try submitting again &rarr; show duplicate active claim is blocked!</li>
+        </ul>
+      </li>
+      <li><strong>Demo F6 (Mahmudul reviews &amp; approves):</strong>
+        <ul>
+          <li>Switch <strong>Active User</strong> to <strong>Mahmudul Hridoy</strong> &rarr; click <strong>Review Claims (2) (F6)</strong> on <em>Black Leather Wallet</em>.</li>
+          <li>Show Miss that <strong>Hidden Detail</strong> (<em>"metro pass ending in 4821..."</em>) is visible only here to the poster.</li>
+          <li>Click <strong>Approve Claim</strong> on <strong>Ayesha Rahman</strong>'s claim &rarr; item becomes <code>returned</code>, Ayesha's claim becomes <code>approved</code>, and Tanvir's claim automatically becomes <code>rejected</code>!</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</body>
+</html>

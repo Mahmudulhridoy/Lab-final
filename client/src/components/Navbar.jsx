@@ -18,6 +18,9 @@ export default function Navbar() {
           <NavLink to="/post" className="nav-link">
             Post Item
           </NavLink>
+          <NavLink to="/claims" className="nav-link">
+            Claims
+          </NavLink>
           <NavLink to="/activity" className="nav-link">
             My Activity
           </NavLink>

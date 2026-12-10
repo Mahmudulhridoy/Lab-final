@@ -5,6 +5,7 @@ import ItemFeedPage from './pages/items/ItemFeedPage';
 import PostItemPage from './pages/items/PostItemPage';
 import ItemDetailPage from './pages/items/ItemDetailPage';
 import ReviewClaimsPage from './pages/claims/ReviewClaimsPage';
+import ClaimsPortalPage from './pages/claims/ClaimsPortalPage';
 import MyActivityPage from './pages/activity/MyActivityPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/post" element={<PostItemPage />} />
             <Route path="/items/:id" element={<ItemDetailPage />} />
             <Route path="/items/:id/claims" element={<ReviewClaimsPage />} />
+            <Route path="/claims" element={<ClaimsPortalPage />} />
             <Route path="/activity" element={<MyActivityPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
