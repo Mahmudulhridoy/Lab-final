@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
 import ItemFeedPage from './pages/items/ItemFeedPage';
 import PostItemPage from './pages/items/PostItemPage';
 import ItemDetailPage from './pages/items/ItemDetailPage';
@@ -20,10 +21,24 @@ export default function App() {
             <Route path="/post" element={<PostItemPage />} />
             <Route path="/items/:id" element={<ItemDetailPage />} />
             <Route path="/items/:id/claims" element={<ReviewClaimsPage />} />
-            <Route path="/activity" element={<MyActivityPage />} />
+            <Route
+              path="/activity"
+              element={
+                <ProtectedRoute>
+                  <MyActivityPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requiredRole="admin">
+                  <AdminDashboardPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>

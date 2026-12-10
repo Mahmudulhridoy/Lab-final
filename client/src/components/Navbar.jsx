@@ -1,8 +1,14 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
-  const { user, stubUsers, currentStubUserId, switchStubUser } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <header className="navbar">
@@ -18,32 +24,39 @@ export default function Navbar() {
           <NavLink to="/post" className="nav-link">
             Post Item
           </NavLink>
-          <NavLink to="/activity" className="nav-link">
-            My Activity
-          </NavLink>
+          {user && (
+            <NavLink to="/activity" className="nav-link">
+              My Activity
+            </NavLink>
+          )}
           {user?.role === 'admin' && (
             <NavLink to="/admin" className="nav-link">
               Admin
             </NavLink>
           )}
-          <NavLink to="/login" className="nav-link">
-            Account
-          </NavLink>
         </nav>
 
-        <div className="stub-switcher">
-          <label htmlFor="stub-user-select">Active User:</label>
-          <select
-            id="stub-user-select"
-            value={user ? String(user.id) : currentStubUserId}
-            onChange={(e) => switchStubUser(e.target.value)}
-          >
-            {stubUsers.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name} ({u.role})
-              </option>
-            ))}
-          </select>
+        <div className="nav-account">
+          {user ? (
+            <>
+              <span className="nav-user-meta">
+                <span>{user.name}</span>
+                <span className="nav-role-pill">{user.role}</span>
+              </span>
+              <button type="button" className="btn-nav-outline" onClick={handleLogout}>
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className="nav-link">
+                Sign In
+              </NavLink>
+              <NavLink to="/register" className="btn-nav-outline">
+                Register
+              </NavLink>
+            </>
+          )}
         </div>
       </div>
     </header>

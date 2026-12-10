@@ -1,23 +1,26 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { apiRequest, getStubUserId, setStubUserId } from '../api/client';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { apiRequest, getAuthToken, setAuthToken } from '../api/client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [stubUsers, setStubUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const loadCurrentUser = useCallback(async () => {
+    const token = getAuthToken();
+    if (!token) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const [meData, listData] = await Promise.all([
-        apiRequest('/auth/me'),
-        apiRequest('/auth/stub-users'),
-      ]);
-      setUser(meData.user);
-      setStubUsers(listData.users || []);
+      const data = await apiRequest('/auth/me');
+      setUser(data.user || null);
     } catch {
+      setAuthToken(null);
       setUser(null);
     } finally {
       setLoading(false);
@@ -28,19 +31,47 @@ export function AuthProvider({ children }) {
     loadCurrentUser();
   }, [loadCurrentUser]);
 
-  const switchStubUser = async (userId) => {
-    setStubUserId(userId);
-    await loadCurrentUser();
+  const login = async ({ email, password }) => {
+    const data = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    setAuthToken(data.token);
+    setUser(data.user);
+    return data;
+  };
+
+  const register = async ({ name, email, password }) => {
+    const data = await apiRequest('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    });
+    setAuthToken(data.token);
+    setUser(data.user);
+    return data;
+  };
+
+  const logout = async () => {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST' });
+    } catch {
+      // Ignore network errors on stateless logout
+    } finally {
+      setAuthToken(null);
+      setUser(null);
+    }
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        stubUsers,
-        currentStubUserId: getStubUserId(),
+        isAuthenticated: Boolean(user),
+        isAdmin: user?.role === 'admin',
         loading,
-        switchStubUser,
+        login,
+        register,
+        logout,
         refreshUser: loadCurrentUser,
       }}
     >
