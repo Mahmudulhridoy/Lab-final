@@ -1,0 +1,33 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Layout from './components/Layout';
+import ItemFeedPage from './pages/items/ItemFeedPage';
+import PostItemPage from './pages/items/PostItemPage';
+import ItemDetailPage from './pages/items/ItemDetailPage';
+import ReviewClaimsPage from './pages/claims/ReviewClaimsPage';
+import MyActivityPage from './pages/activity/MyActivityPage';
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<ItemFeedPage />} />
+            <Route path="/post" element={<PostItemPage />} />
+            <Route path="/items/:id" element={<ItemDetailPage />} />
+            <Route path="/items/:id/claims" element={<ReviewClaimsPage />} />
+            <Route path="/activity" element={<MyActivityPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
