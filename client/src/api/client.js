@@ -1,18 +1,22 @@
-const STUB_USER_STORAGE_KEY = 'stub_user_id';
-const DEFAULT_STUB_USER_ID = '2';
+const AUTH_TOKEN_KEY = 'auth_token';
 
-export function getStubUserId() {
-  return localStorage.getItem(STUB_USER_STORAGE_KEY) || DEFAULT_STUB_USER_ID;
+export function getAuthToken() {
+  return localStorage.getItem(AUTH_TOKEN_KEY);
 }
 
-export function setStubUserId(userId) {
-  localStorage.setItem(STUB_USER_STORAGE_KEY, String(userId));
+export function setAuthToken(token) {
+  if (token) {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  }
 }
 
 export async function apiRequest(path, options = {}) {
+  const token = getAuthToken();
   const headers = {
     'Content-Type': 'application/json',
-    'x-user-id': getStubUserId(),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
 

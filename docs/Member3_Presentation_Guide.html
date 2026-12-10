@@ -69,12 +69,12 @@
     <p>DIU SE331: Software Engineering Design Capstone Project • Fall 2026 • Features: F5 &amp; F6</p>
   </div>
 
-  <h2>1. Shared Skeleton &amp; How Member 3 Works Independently</h2>
+  <h2>1. Shared Skeleton &amp; Real JWT Auth Integration</h2>
   <div class="box">
-    Our team uses a shared skeleton (React + Vite in <code>client/</code>, Express + MySQL in <code>server/</code>) so Member 3 never waits for Member 1 or Member 2:
+    Our team built on a shared skeleton (React + Vite in <code>client/</code>, Express + MySQL in <code>server/</code>) so every member could build independently and merge cleanly:
     <ul>
-      <li><strong>Database &amp; Seed (<code>server/database/schema.sql</code>, <code>seed.js</code>):</strong> Creates <code>users</code>, <code>items</code>, and <code>claims</code> tables with 1 Admin (<code>Campus Admin</code>), 5 normal users (<code>Mahmudul Hridoy</code>, <code>Ayesha Rahman</code>, <code>Tanvir Ahmed</code>, <code>Nusrat Jahan</code>, <code>Rafiqul Islam</code>), 6 sample items, and 4 sample claims.</li>
-      <li><strong>Stub Login (<code>server/middleware/auth.js</code>):</strong> Reads the <code>x-user-id</code> header (defaulting to user #2, Mahmudul Hridoy). The navbar dropdown switches the active user immediately. Member 1 replaces only this middleware file for real JWT/session auth.</li>
+      <li><strong>Database &amp; Seed (<code>server/database/schema.sql</code>, <code>seed.js</code>):</strong> Creates <code>users</code>, <code>items</code>, and <code>claims</code> tables with 1 Admin (<code>admin@diu.edu.bd</code>) and 5 normal users (<code>mahmudul@diu.edu.bd</code>, <code>ayesha@diu.edu.bd</code>, <code>tanvir@diu.edu.bd</code>, etc.; password: <code>Password123!</code>).</li>
+      <li><strong>Auth Swap in One Place (<code>server/middleware/auth.js</code>):</strong> Originally started as a stub login (<code>x-user-id</code>) so Member 3 didn't wait; when Member 1 merged real JWT auth, only <code>auth.js</code> was replaced and F5/F6 worked immediately.</li>
     </ul>
   </div>
 
@@ -105,10 +105,11 @@
   <h2>4. Quick 2-Minute Live Demo Script for Miss</h2>
   <div class="highlight">
     <ol>
-      <li>Open <code>http://localhost:5173</code> and click <strong>Claims</strong> in the top navbar.</li>
+      <li>Open <code>http://localhost:5173</code>.</li>
       <li><strong>Demo F5 (Tanvir claims Mahmudul's Black Leather Wallet):</strong>
         <ul>
-          <li>Switch <strong>Active User</strong> in top-right to <strong>Tanvir Ahmed</strong> &rarr; click <strong>Claim Item (F5)</strong> on <em>Black Leather Wallet</em>.</li>
+          <li>Go to <strong>Sign In</strong> &rarr; log in as <code>tanvir@diu.edu.bd</code> (password: <code>Password123!</code>).</li>
+          <li>Click <strong>Claims</strong> in the navbar &rarr; click <strong>Claim Item (F5)</strong> on <em>Black Leather Wallet</em>.</li>
           <li>Try &lt; 20 characters &rarr; show validation error.</li>
           <li>Enter &ge; 20 chars (e.g., <em>"My black leather wallet has a student metro pass inside."</em>) &rarr; submits as <code>pending</code>.</li>
           <li>Try submitting again &rarr; show duplicate active claim is blocked!</li>
@@ -116,7 +117,8 @@
       </li>
       <li><strong>Demo F6 (Mahmudul reviews &amp; approves):</strong>
         <ul>
-          <li>Switch <strong>Active User</strong> to <strong>Mahmudul Hridoy</strong> &rarr; click <strong>Review Claims (2) (F6)</strong> on <em>Black Leather Wallet</em>.</li>
+          <li>Click <strong>Sign Out</strong> &rarr; sign in as <code>mahmudul@diu.edu.bd</code> (password: <code>Password123!</code>).</li>
+          <li>Go to <strong>Claims</strong> &rarr; click <strong>Review Claims (2) (F6)</strong> on <em>Black Leather Wallet</em>.</li>
           <li>Show Miss that <strong>Hidden Detail</strong> (<em>"metro pass ending in 4821..."</em>) is visible only here to the poster.</li>
           <li>Click <strong>Approve Claim</strong> on <strong>Ayesha Rahman</strong>'s claim &rarr; item becomes <code>returned</code>, Ayesha's claim becomes <code>approved</code>, and Tanvir's claim automatically becomes <code>rejected</code>!</li>
         </ul>

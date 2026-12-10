@@ -6,7 +6,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const express = require('express');
 const pool = require('../config/db');
-const { attachCurrentUser } = require('../middleware/auth');
+const { attachCurrentUser, signAuthToken } = require('../middleware/auth');
 const claimsRoutes = require('../routes/claims');
 
 function createTestServer() {
@@ -24,10 +24,10 @@ function createTestServer() {
   });
 }
 
-async function api(baseUrl, urlPath, { method = 'GET', userId = 2, body } = {}) {
+async function api(baseUrl, urlPath, { method = 'GET', userId = 2, role = 'user', body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
-  if (userId !== undefined) {
-    headers['x-user-id'] = String(userId);
+  if (userId && userId > 0) {
+    headers.Authorization = `Bearer ${signAuthToken({ id: userId, role })}`;
   }
   const res = await fetch(`${baseUrl}${urlPath}`, {
     method,
@@ -38,7 +38,7 @@ async function api(baseUrl, urlPath, { method = 'GET', userId = 2, body } = {}) 
   return { status: res.status, data };
 }
 
-test('Member 3 (F5 & F6) against seeded MySQL database', async (t) => {
+test('Member 3 (F5 & F6) against seeded MySQL database with JWT auth', async (t) => {
   const { server, baseUrl } = await createTestServer();
   t.after(async () => {
     server.close();
@@ -46,7 +46,7 @@ test('Member 3 (F5 & F6) against seeded MySQL database', async (t) => {
   });
 
   await t.test('Public /api/claims/items NEVER exposes hidden_detail', async () => {
-    const { status, data } = await api(baseUrl, '/api/claims/items', { userId: 3 });
+    const { status, data } = await api(baseUrl, '/api/claims/items', { userId: null });
     assert.equal(status, 200);
     assert.ok(data.items.length >= 6);
     for (const item of data.items) {
@@ -54,10 +54,10 @@ test('Member 3 (F5 & F6) against seeded MySQL database', async (t) => {
     }
   });
 
-  await t.test('F5: Unauthenticated user (x-user-id: -1) cannot claim', async () => {
+  await t.test('F5: Unauthenticated user cannot claim', async () => {
     const { status } = await api(baseUrl, '/api/claims', {
       method: 'POST',
-      userId: -1,
+      userId: null,
       body: { item_id: 1, proof_text: 'Metro pass ending in 4821 inside the wallet.' },
     });
     assert.equal(status, 401);
@@ -104,11 +104,9 @@ test('Member 3 (F5 & F6) against seeded MySQL database', async (t) => {
   });
 
   await t.test('F5: Valid claim succeeds and duplicate active claim is rejected', async () => {
-    // Item 1 (posted by 2) currently has 1 pending claim from user 3 (Ayesha).
-    // User 4 (Tanvir) submits a second pending claim on Item 1:
     const first = await api(baseUrl, '/api/claims', {
       method: 'POST',
-      userId: 4,
+      userId: 4, // Tanvir
       body: {
         item_id: 1,
         proof_text: 'My black leather wallet has a student metro pass inside.',
@@ -117,7 +115,6 @@ test('Member 3 (F5 & F6) against seeded MySQL database', async (t) => {
     assert.equal(first.status, 201);
     assert.equal(first.data.claim.status, 'pending');
 
-    // Tanvir tries submitting a duplicate active claim on Item 1:
     const dup = await api(baseUrl, '/api/claims', {
       method: 'POST',
       userId: 4,
@@ -142,13 +139,11 @@ test('Member 3 (F5 & F6) against seeded MySQL database', async (t) => {
   });
 
   await t.test('F6: Poster views claims + hidden_detail and approves one -> item Returned & others Rejected', async () => {
-    // Mahmudul (id 2) reviews Item 1 (now has Ayesha's claim id 1 + Tanvir's new pending claim)
     const viewRes = await api(baseUrl, '/api/claims/item/1', { userId: 2 });
     assert.equal(viewRes.status, 200);
     assert.ok(viewRes.data.item.hidden_detail.includes('4821'));
     assert.equal(viewRes.data.claims.length, 2);
 
-    // Approve claim 1 (Ayesha's)
     const approveRes = await api(baseUrl, '/api/claims/1/approve', {
       method: 'POST',
       userId: 2,

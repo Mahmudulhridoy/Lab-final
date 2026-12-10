@@ -1,18 +1,44 @@
+const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 
-// Hard-coded fallback user ID for the shared skeleton stub login.
-// Member 1 replaces this middleware in one place with real JWT/session verification.
-const DEFAULT_STUB_USER_ID = 2;
+function getJwtSecret() {
+  return process.env.JWT_SECRET || 'diu_se331_team7_dev_secret_change_in_prod';
+}
+
+function signAuthToken(user) {
+  return jwt.sign(
+    { sub: user.id, role: user.role },
+    getJwtSecret(),
+    { expiresIn: '7d' }
+  );
+}
 
 /**
- * Stub authentication middleware.
- * Reads `x-user-id` header or falls back to DEFAULT_STUB_USER_ID and attaches `req.user`.
+ * Verifies the Bearer JWT (if provided) and attaches fresh user info to `req.user`.
  */
 async function attachCurrentUser(req, res, next) {
   try {
-    const rawId = req.header('x-user-id');
-    const userId = rawId ? Number(rawId) : DEFAULT_STUB_USER_ID;
+    const authHeader = req.header('authorization') || '';
+    if (!authHeader.startsWith('Bearer ')) {
+      req.user = null;
+      return next();
+    }
 
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    let payload;
+    try {
+      payload = jwt.verify(token, getJwtSecret());
+    } catch {
+      req.user = null;
+      return next();
+    }
+
+    const userId = Number(payload.sub);
     if (!Number.isInteger(userId) || userId <= 0) {
       req.user = null;
       return next();
@@ -56,7 +82,7 @@ function requireRole(...allowedRoles) {
 }
 
 module.exports = {
-  DEFAULT_STUB_USER_ID,
+  signAuthToken,
   attachCurrentUser,
   requireAuth,
   requireRole,

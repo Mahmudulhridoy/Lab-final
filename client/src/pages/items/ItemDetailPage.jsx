@@ -146,7 +146,16 @@ export default function ItemDetailPage() {
       {item.type === 'found' ? (
         <div className="card">
           <h2>F5: Claim This Found Item</h2>
-          {isPoster ? (
+          {!user ? (
+            <div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'start' }}>
+              <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
+                Please sign in to submit an ownership claim on this Found item.
+              </p>
+              <Link className="btn btn-primary" to="/login">
+                Sign In to Claim
+              </Link>
+            </div>
+          ) : isPoster ? (
             <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>
               You posted this item, so you cannot claim it. Use the Review Claims page to inspect
               proofs and approve the rightful owner.
