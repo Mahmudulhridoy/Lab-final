@@ -118,6 +118,50 @@ async function seed() {
         'resolved',
         6,
       ],
+      [
+        'found',
+        'Casio fx-991EX Scientific Calculator',
+        'Found on desk 12 in AB-1 after the afternoon exam.',
+        'Electronics',
+        'AB-01, Room 302',
+        '2026-12-09',
+        'Initials T.H. lightly scratched on the sliding cover.',
+        'open',
+        2,
+      ],
+      [
+        'lost',
+        'Silver Hostel Keychain with Blue Lanyard',
+        'Set of three brass keys attached to a DIU lanyard.',
+        'Keys',
+        'Innovation Lab Corridor',
+        '2026-12-09',
+        null,
+        'open',
+        4,
+      ],
+      [
+        'found',
+        'Wireless Earbuds Charging Case',
+        'White charging case found on a study table in the common lounge.',
+        'Electronics',
+        'AB-04 Student Lounge',
+        '2026-12-10',
+        'Tiny scratch on the hinge and serial number ends in 48K.',
+        'open',
+        3,
+      ],
+      [
+        'lost',
+        'Black Windbreaker Jacket (Size L)',
+        'Left on the bleachers after evening sports practice.',
+        'Clothing',
+        'DSC Sports Complex',
+        '2026-12-10',
+        null,
+        'open',
+        5,
+      ],
     ];
 
     await connection.query(
@@ -161,7 +205,7 @@ async function seed() {
     );
 
     console.log(`Database "${DB_NAME}" initialized and seeded successfully.`);
-    console.log('Seeded: 6 users (1 admin, 5 users), 6 items, 4 claims.');
+    console.log('Seeded: 6 users (1 admin, 5 users), 10 items (8 open), 4 claims.');
     console.log('Default password for all seeded accounts: Password123!');
   } finally {
     await connection.end();

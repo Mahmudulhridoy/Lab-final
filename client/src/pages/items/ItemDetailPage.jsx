@@ -15,7 +15,7 @@ export default function ItemDetailPage() {
   const loadItem = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await apiRequest(`/claims/items/${id}`);
+      const data = await apiRequest(`/items/${id}`);
       setItem(data.item);
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
@@ -73,9 +73,14 @@ export default function ItemDetailPage() {
   return (
     <div style={{ display: 'grid', gap: '1.25rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <Link className="btn btn-secondary" to="/claims">
-          &larr; Back to Claims Portal
-        </Link>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <Link className="btn btn-secondary" to="/">
+            &larr; Back to Feed
+          </Link>
+          <Link className="btn btn-secondary" to="/claims">
+            Claims Portal
+          </Link>
+        </div>
         {item.type === 'found' && isPoster && (
           <Link className="btn btn-primary" to={`/items/${item.id}/claims`}>
             Review Claims ({item.claim_count}) &rarr;
@@ -124,6 +129,30 @@ export default function ItemDetailPage() {
             <strong>Posted by:</strong> {item.poster_name}
           </div>
         </div>
+
+        {item.type === 'found' && isPoster && item.hidden_detail && (
+          <div
+            style={{
+              marginTop: '1rem',
+              padding: '0.9rem 1rem',
+              backgroundColor: 'var(--status-amber-bg)',
+              color: 'var(--status-amber-text)',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--border-sand)',
+            }}
+          >
+            <strong>Private Hidden Detail (Visible only to you as poster):</strong>
+            <p style={{ margin: '0.35rem 0 0', color: 'var(--text-primary)' }}>
+              {item.hidden_detail}
+            </p>
+          </div>
+        )}
+
+        {item.type === 'found' && !isPoster && (
+          <p style={{ margin: '0.85rem 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            Hidden verification details are kept private and omitted for other users.
+          </p>
+        )}
       </div>
 
       {feedback && (
